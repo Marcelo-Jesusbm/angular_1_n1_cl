@@ -1,0 +1,124 @@
+<div class="lista-produtos-container">
+  <!-- Cabeçalho -->
+  <div class="header">
+    <h1>Catálogo de Produtos</h1>
+    <button class="btn-novo" routerLink="/produtos/novo">+ Novo Produto</button>
+  </div>
+
+  <!-- Mensagem de Feedback -->
+  <div *ngIf="mensagemFeedback" [class]="'feedback feedback-' + mensagemFeedback.tipo">
+    {{ mensagemFeedback.texto }}
+  </div>
+
+  <!-- Barra de Busca -->
+  <div class="barra-ferramentas">
+    <div class="busca-container">
+      <input
+        [(ngModel)]="termoBusca"
+        type="text"
+        placeholder="Buscar por nome..."
+        class="input-busca"
+        (keyup.enter)="buscar()"
+      />
+      <button class="btn-buscar" (click)="buscar()">🔍 Buscar</button>
+      <button *ngIf="termoBusca" class="btn-limpar" (click)="limparBusca()">✕ Limpar</button>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="carregando" class="loading">
+    <div class="spinner"></div>
+    <p>Carregando produtos...</p>
+  </div>
+
+  <!-- Mensagem de vazio -->
+  <div *ngIf="!carregando && produtos.length === 0" class="vazio">
+    <p>Nenhum produto encontrado.</p>
+    <button class="btn-novo" routerLink="/produtos/novo">+ Criar Novo Produto</button>
+  </div>
+
+  <!-- Tabela de Produtos -->
+  <div *ngIf="!carregando && produtos.length > 0" class="tabela-container">
+    <table class="tabela-produtos">
+      <thead>
+        <tr>
+          <th (click)="alterarOrdenacao('nome')" class="ordenavel">
+            Nome {{ obterSimboloOrdenacao('nome') }}
+          </th>
+          <th>Descrição</th>
+          <th (click)="alterarOrdenacao('preco')" class="ordenavel">
+            Preço {{ obterSimboloOrdenacao('preco') }}
+          </th>
+          <th (click)="alterarOrdenacao('estoque')" class="ordenavel">
+            Estoque {{ obterSimboloOrdenacao('estoque') }}
+          </th>
+          <th>Status</th>
+          <th>Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let produto of produtos" [class.inativo]="!produto.ativo">
+          <td class="nome-cell">{{ produto.nome }}</td>
+          <td class="descricao-cell">{{ produto.descricao }}</td>
+          <td class="preco-cell">{{ formatarMoeda(produto.preco) }}</td>
+          <td class="estoque-cell">{{ produto.estoque }} un.</td>
+          <td class="status-cell">
+            <span [class]="'badge badge-' + (produto.ativo ? 'ativo' : 'inativo')">
+              {{ produto.ativo ? 'Ativo' : 'Inativo' }}
+            </span>
+          </td>
+          <td class="acoes-cell">
+            <button
+              class="btn-acao btn-editar"
+              (click)="editarProduto($event, produto.id)"
+              title="Editar produto"
+            >
+              ✏️ Editar
+            </button>
+            <button
+              class="btn-acao btn-deletar"
+              (click)="deletarProduto($event, produto)"
+              title="Deletar produto"
+            >
+              🗑️ Deletar
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Paginação -->
+  <div *ngIf="!carregando && produtos.length > 0" class="paginacao">
+    <div class="info-paginacao">
+      Mostrando {{ (paginaAtual - 1) * tamanhoPagina + 1 }} até
+      {{ Math.min(paginaAtual * tamanhoPagina, totalProdutos) }} de {{ totalProdutos }} produtos
+    </div>
+
+    <div class="controles-paginacao">
+      <button
+        class="btn-pagina"
+        [disabled]="paginaAtual === 1"
+        (click)="irParaPagina(paginaAtual - 1)"
+      >
+        ← Anterior
+      </button>
+
+      <button
+        *ngFor="let pagina of paginasExibicao"
+        [class]="'btn-pagina' + (pagina === paginaAtual ? ' ativo' : '')"
+        (click)="irParaPagina(pagina)"
+      >
+        {{ pagina }}
+      </button>
+
+      <button
+        class="btn-pagina"
+        [disabled]="paginaAtual === totalPaginas"
+        (click)="irParaPagina(paginaAtual + 1)"
+      >
+        Próximo →
+      </button>
+    </div>
+  </div>
+</div>

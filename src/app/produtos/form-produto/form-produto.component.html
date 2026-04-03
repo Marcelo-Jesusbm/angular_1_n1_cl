@@ -1,0 +1,129 @@
+<div class="form-container">
+  <div class="form-wrapper">
+    <div class="form-header">
+      <h1>{{ titulo }}</h1>
+      <button class="btn-voltar" routerLink="/" type="button">← Voltar</button>
+    </div>
+
+    <!-- Loading -->
+    <div *ngIf="carregando" class="loading">
+      <div class="spinner"></div>
+      <p>Carregando produto...</p>
+    </div>
+
+    <!-- Mensagem de Feedback -->
+    <div *ngIf="mensagemFeedback" [class]="'feedback feedback-' + mensagemFeedback.tipo">
+      {{ mensagemFeedback.texto }}
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="enviar()" *ngIf="!carregando">
+      <!-- Campo Nome -->
+      <div class="form-group">
+        <label for="nome">Nome do Produto *</label>
+        <input
+          id="nome"
+          type="text"
+          formControlName="nome"
+          placeholder="Ex: Notebook, Mouse sem fio..."
+          class="form-input"
+          [class.erro]="temErro('nome')"
+          [disabled]="salvando"
+        />
+        <div *ngIf="temErro('nome')" class="erro-mensagem">
+          {{ obterMensagemErro('nome') }}
+        </div>
+      </div>
+
+      <!-- Campo Descrição -->
+      <div class="form-group">
+        <label for="descricao">Descrição *</label>
+        <textarea
+          id="descricao"
+          formControlName="descricao"
+          placeholder="Ex: Descrição detalhada do produto..."
+          rows="4"
+          class="form-input"
+          [class.erro]="temErro('descricao')"
+          [disabled]="salvando"
+        ></textarea>
+        <small class="contador">{{ form.get('descricao')?.value?.length || 0 }}/500 caracteres</small>
+        <div *ngIf="temErro('descricao')" class="erro-mensagem">
+          {{ obterMensagemErro('descricao') }}
+        </div>
+      </div>
+
+      <!-- Linha com Preço e Estoque -->
+      <div class="form-row">
+        <!-- Campo Preço -->
+        <div class="form-group">
+          <label for="preco">Preço (R$) *</label>
+          <input
+            id="preco"
+            type="number"
+            step="0.01"
+            min="0"
+            formControlName="preco"
+            placeholder="0.00"
+            class="form-input"
+            [class.erro]="temErro('preco')"
+            [disabled]="salvando"
+          />
+          <div *ngIf="temErro('preco')" class="erro-mensagem">
+            {{ obterMensagemErro('preco') }}
+          </div>
+        </div>
+
+        <!-- Campo Estoque -->
+        <div class="form-group">
+          <label for="estoque">Estoque (un.) *</label>
+          <input
+            id="estoque"
+            type="number"
+            min="0"
+            formControlName="estoque"
+            placeholder="0"
+            class="form-input"
+            [class.erro]="temErro('estoque')"
+            [disabled]="salvando"
+          />
+          <div *ngIf="temErro('estoque')" class="erro-mensagem">
+            {{ obterMensagemErro('estoque') }}
+          </div>
+        </div>
+      </div>
+
+      <!-- Campo Ativo -->
+      <div class="form-group checkbox">
+        <label for="ativo">
+          <input
+            id="ativo"
+            type="checkbox"
+            formControlName="ativo"
+            class="checkbox-input"
+            [disabled]="salvando"
+          />
+          <span>Produto Ativo</span>
+        </label>
+      </div>
+
+      <!-- Botões -->
+      <div class="form-botoes">
+        <button
+          type="button"
+          class="btn-cancelar"
+          (click)="cancelar()"
+          [disabled]="salvando"
+        >
+          Cancelar
+        </button>
+        <button
+          type="submit"
+          class="btn-enviar"
+          [disabled]="form.invalid || salvando"
+        >
+          {{ salvando ? 'Salvando...' : botaoSubmit }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
